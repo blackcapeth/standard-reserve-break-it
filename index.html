@@ -28,6 +28,7 @@
   .result p.label { font-size: 13px; color: #9c9c98; margin: 0 0 8px; }
   .result p.score { font-size: 44px; font-weight: 500; margin: 0; }
   .result p.verdict { font-size: 15px; margin: 10px 0 0; }
+  .result p.best { font-size: 13px; color: #9c9c98; margin: 12px 0 0; }
   footer { font-size: 12px; color: #6e6e6a; line-height: 1.6; }
 </style>
 </head>
@@ -51,10 +52,11 @@
     <input type="range" min="0" max="100" value="50" step="1" id="liquidity">
   </div>
 
-  <div class="result">
+  <div class="result" aria-live="polite">
     <p class="label">Instability score</p>
     <p class="score" id="score">--</p>
     <p class="verdict" id="verdict"></p>
+    <p class="best">Your best: <span id="best">0</span></p>
   </div>
 
   <footer>
@@ -65,6 +67,9 @@
 </div>
 
 <script>
+var BEST_KEY = 'standard-reserve-break-it:best';
+var best = 0;
+try { best = parseInt(localStorage.getItem(BEST_KEY), 10) || 0; } catch (e) {}
 function update() {
   var entry = parseInt(document.getElementById('entry').value);
   var exit = parseInt(document.getElementById('exit').value);
@@ -83,6 +88,11 @@ function update() {
   var v = document.getElementById('verdict');
   v.textContent = verdict;
   v.style.color = color;
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) {}
+  }
+  document.getElementById('best').textContent = best;
 }
 ['entry','exit','liquidity'].forEach(function(id){
   document.getElementById(id).addEventListener('input', update);
